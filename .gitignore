@@ -48,6 +48,9 @@ postgres-data
 # vercel
 .vercel
 
-# next.js
-.next
-out
+# TanStack Start / Vinxi
+.vinxi
+.output
+
+# Drizzle
+packages/db/migrations/*.sql

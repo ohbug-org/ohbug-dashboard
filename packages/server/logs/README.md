@@ -1,3 +1,0 @@
-# logs
-
-Logs dir

@@ -1,6 +1,6 @@
-import { type OhbugReleaseStage } from "@ohbug/types";
+import type { OhbugEventLike } from "./event";
 
-import { type OhbugEventLike } from "./event";
+type OhbugReleaseStage = string;
 
 export interface MetaData {
   type: string;

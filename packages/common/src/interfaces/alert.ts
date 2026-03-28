@@ -1,5 +1,3 @@
-import { type Alert } from "@prisma/client";
-
 import { type AlertConditionTopic, type AlertFilterTopic, type FilterMatch } from "../topic";
 
 export interface Action {
@@ -24,8 +22,16 @@ export interface FilterOption {
   match?: FilterMatch;
 }
 
-export type OmitAlert = Omit<Alert, "id" | "createdAt" | "updatedAt" | "actions"> & {
+export interface OmitAlert {
+  name: string;
+  releaseStage: string;
+  level: "serious" | "warning" | "default";
+  interval: string;
+  enabled?: boolean;
   actions: Action[];
   conditions: ConditionOption[];
   filters: FilterOption[];
-};
+  conditionMatch: "every" | "all";
+  filterMatch: "every" | "all";
+  projectId: number;
+}
