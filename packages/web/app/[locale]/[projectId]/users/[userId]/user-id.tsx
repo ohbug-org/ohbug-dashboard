@@ -1,15 +1,13 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import dayjs from 'dayjs'
-import dynamic from 'next/dynamic'
-import { type Event, type EventUser, type Feedback } from '@prisma/client'
-import EventsList from '~/components/events-list'
+import { type Event, type EventUser, type Feedback } from "@prisma/client";
+import dayjs from "dayjs";
+import dynamic from "next/dynamic";
+import Link from "next/link";
 
-import Wrapper from '~/components/wrapper'
-import AccordionSection from '~/components/accordion-section'
-import useCurrentProject from '~/hooks/use-current-project'
-import Title from '~/components/title'
+import AccordionSection from "~/components/accordion-section";
+import EventsList from "~/components/events-list";
+import Title from "~/components/title";
 import {
   Table,
   TableBody,
@@ -17,25 +15,26 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '~/components/ui/table'
+} from "~/components/ui/table";
+import Wrapper from "~/components/wrapper";
+import useCurrentProject from "~/hooks/use-current-project";
 
-const DynamicReactJson = dynamic(import('react-json-view'), { ssr: false })
+const DynamicReactJson = dynamic(import("react-json-view"), { ssr: false });
 
 interface Props {
   user: EventUser & {
-    events: Event[]
-    feedbacks: Feedback[]
-  }
+    events: Event[];
+    feedbacks: Feedback[];
+  };
 }
 
 export default function UserId({ user }: Props) {
-  const { projectId } = useCurrentProject()
+  const { projectId } = useCurrentProject();
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <Title>
-
           <DynamicReactJson
             src={{
               ipAddress: user.ipAddress,
@@ -64,28 +63,26 @@ export default function UserId({ user }: Props) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {
-                  user.feedbacks?.map((feedback) => {
-                    const detail = feedback.detail as any
-                    return (
-                      <TableRow key={feedback.id}>
-                        <TableCell>
-                          <Link href={`/${projectId}/feedbacks/${feedback.id}`}>
-                            {detail.feedback}
-                          </Link>
-                        </TableCell>
-                        <TableCell>
-                          {dayjs(feedback.createdAt).format('YYYY-MM-DD HH:mm:ss')}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })
-                }
+                {user.feedbacks?.map((feedback) => {
+                  const detail = feedback.detail as any;
+                  return (
+                    <TableRow key={feedback.id}>
+                      <TableCell>
+                        <Link href={`/${projectId}/feedbacks/${feedback.id}`}>
+                          {detail.feedback}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        {dayjs(feedback.createdAt).format("YYYY-MM-DD HH:mm:ss")}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </AccordionSection>
         </Wrapper>
       </div>
     </div>
-  )
+  );
 }

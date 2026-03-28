@@ -1,20 +1,15 @@
-import {
-  Body,
-  Controller,
-  Post,
-  UploadedFile,
-  UseInterceptors,
-} from '@nestjs/common'
-import { FileInterceptor } from '@webundsoehne/nest-fastify-file-upload'
-import { ReceiveSourceMapFile } from 'common'
-import { UPLOAD_DEST } from './source-map.constant'
-import { SourceMapService } from './source-map.service'
-import { ReceiveSourceMapDto } from './source-map.dto'
+import { Body, Controller, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@webundsoehne/nest-fastify-file-upload";
+import { ReceiveSourceMapFile } from "common";
+
+import { UPLOAD_DEST } from "./source-map.constant";
+import { ReceiveSourceMapDto } from "./source-map.dto";
+import { SourceMapService } from "./source-map.service";
 
 /**
  * 用于接受上报 SourceMap，经过处理后入库
  */
-@Controller('sourceMap')
+@Controller("sourceMap")
 export class SourceMapController {
   constructor(private readonly sourceMapService: SourceMapService) {}
 
@@ -24,12 +19,12 @@ export class SourceMapController {
    * @param file sourceMap 文件相关信息
    * @param receiveSourceMapDto 此文件对应的 app 信息
    */
-  @Post('upload')
-  @UseInterceptors(FileInterceptor('file', { dest: UPLOAD_DEST }))
+  @Post("upload")
+  @UseInterceptors(FileInterceptor("file", { dest: UPLOAD_DEST }))
   async receiveSourceMap(
     @UploadedFile() file: ReceiveSourceMapFile,
     @Body() body: ReceiveSourceMapDto,
   ) {
-    return this.sourceMapService.handleSourceMap(file, body)
+    return this.sourceMapService.handleSourceMap(file, body);
   }
 }

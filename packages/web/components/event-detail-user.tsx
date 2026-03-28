@@ -1,14 +1,15 @@
-'use client'
+"use client";
 
-import dynamic from 'next/dynamic'
-import { type OhbugEventLike } from 'common'
-import Wrapper from './wrapper'
-import AccordionSection from './accordion-section'
+import { type OhbugEventLike } from "common";
+import dynamic from "next/dynamic";
 
-const DynamicReactJson = dynamic(import('react-json-view'), { ssr: false })
+import AccordionSection from "./accordion-section";
+import Wrapper from "./wrapper";
+
+const DynamicReactJson = dynamic(import("react-json-view"), { ssr: false });
 
 interface Props {
-  event: OhbugEventLike | any
+  event: OhbugEventLike | any;
 }
 
 export default function EventDetailUser({ event }: Props) {
@@ -18,5 +19,5 @@ export default function EventDetailUser({ event }: Props) {
         <DynamicReactJson src={event.user} />
       </AccordionSection>
     </Wrapper>
-  )
+  );
 }

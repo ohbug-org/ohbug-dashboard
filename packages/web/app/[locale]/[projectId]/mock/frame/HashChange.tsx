@@ -1,15 +1,14 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import Link from "next/link";
+
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 function HashChange() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          ErrorHashChange
-        </CardTitle>
+        <CardTitle>ErrorHashChange</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex">
@@ -22,7 +21,7 @@ function HashChange() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
-export default HashChange
+export default HashChange;

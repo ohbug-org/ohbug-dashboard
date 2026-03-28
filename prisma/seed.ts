@@ -1,16 +1,16 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 
 async function seed() {
-  console.warn('Database has been seeded. 🌱')
+  console.warn("Database has been seeded. 🌱");
 }
 
 seed()
   .catch((e) => {
-    console.error(e)
-    process.exit(1)
+    console.error(e);
+    process.exit(1);
   })
-  .finally(async() => {
-    await prisma.$disconnect()
-  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

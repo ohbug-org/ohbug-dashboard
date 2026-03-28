@@ -1,11 +1,10 @@
-import FeedbackId from './feedback-id'
-import { serviceGetFeedback } from '~/services/feedbacks'
+import { serviceGetFeedback } from "~/services/feedbacks";
+
+import FeedbackId from "./feedback-id";
 
 export default async function FeedbackIdPage({ params }: { params: { feedbackId: string } }) {
-  const feedbackId = params.feedbackId
-  const feedback = await serviceGetFeedback({ id: feedbackId })
+  const feedbackId = params.feedbackId;
+  const feedback = await serviceGetFeedback({ id: feedbackId });
 
-  return (
-    <FeedbackId feedback={feedback} />
-  )
+  return <FeedbackId feedback={feedback} />;
 }

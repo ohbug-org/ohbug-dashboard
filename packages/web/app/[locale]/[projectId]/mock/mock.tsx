@@ -1,19 +1,21 @@
-'use client'
+"use client";
 
-import { type Project } from '@prisma/client'
-import Frame from './frame'
-import Wrapper from '~/components/wrapper'
+import { type Project } from "@prisma/client";
+
+import Wrapper from "~/components/wrapper";
+
+import Frame from "./frame";
 
 interface Props {
-  project: Project
+  project: Project;
 }
 
 export default function Mock({ project }: Props) {
   return (
-    <div >
+    <div>
       <Wrapper>
         <Frame project={project} />
       </Wrapper>
     </div>
-  )
+  );
 }

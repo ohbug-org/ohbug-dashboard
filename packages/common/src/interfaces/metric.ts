@@ -1,1 +1,1 @@
-export type MetricType = 'CLS' | 'FCP' | 'FID' | 'LCP' | 'TTFB' | 'INP'
+export type MetricType = "CLS" | "FCP" | "FID" | "LCP" | "TTFB" | "INP";

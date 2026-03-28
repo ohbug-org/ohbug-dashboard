@@ -1,4 +1,4 @@
-version: '3.7'
+version: "3.7"
 
 services:
   postgres:
@@ -10,7 +10,7 @@ services:
       - POSTGRES_DB=ohbug
     hostname: postgres
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -19,14 +19,14 @@ services:
     restart: always
     hostname: redis
     ports:
-      - '6379:6379'
+      - "6379:6379"
 
   app:
     image: ohbug/ohbug-ce:latest
     restart: always
     ports:
-      - '3000:3000'
-      - '6660:6660'
+      - "3000:3000"
+      - "6660:6660"
     volumes:
       - ./ohbug.config.yml:/app/ohbug.config.yml
     depends_on:

@@ -1,15 +1,17 @@
-import { OnQueueError, Process, Processor } from '@nestjs/bull'
-import { getConfig } from 'config'
-import { Job } from 'bull'
-import { Action } from 'common'
-import { HttpService } from '@nestjs/axios'
-import { GetAlertStatusParams } from '../report/report.interface'
-import { getAlertContent, getAlertStatus } from './alert.core'
-import email from './email'
-import webhook from './webhook'
-import { ForbiddenException, PrismaService } from '~/common'
+import { HttpService } from "@nestjs/axios";
+import { OnQueueError, Process, Processor } from "@nestjs/bull";
+import { Job } from "bull";
+import { Action } from "common";
+import { getConfig } from "config";
 
-@Processor('alert')
+import { ForbiddenException, PrismaService } from "~/common";
+
+import { GetAlertStatusParams } from "../report/report.interface";
+import { getAlertContent, getAlertStatus } from "./alert.core";
+import email from "./email";
+import webhook from "./webhook";
+
+@Processor("alert")
 export class AlertProcessor {
   constructor(
     private readonly prisma: PrismaService,
@@ -19,15 +21,25 @@ export class AlertProcessor {
   @Process()
   async handleAlert(job: Job) {
     try {
-      const data = job.data as GetAlertStatusParams
+      const data = job.data as GetAlertStatusParams;
 
       if (data) {
-        const issueEventsCount = await this.prisma.event.count({ where: { issueId: data.issue.id } })
-        const issueUsersCount = (await this.prisma.issue.findUniqueOrThrow({
-          where: { id: data.issue.id },
-          include: { users: true },
-        })).users.length
-        const status = await getAlertStatus(data.event, data.issue, issueEventsCount, data.alerts, this.prisma)
+        const issueEventsCount = await this.prisma.event.count({
+          where: { issueId: data.issue.id },
+        });
+        const issueUsersCount = (
+          await this.prisma.issue.findUniqueOrThrow({
+            where: { id: data.issue.id },
+            include: { users: true },
+          })
+        ).users.length;
+        const status = await getAlertStatus(
+          data.event,
+          data.issue,
+          issueEventsCount,
+          data.alerts,
+          this.prisma,
+        );
 
         if (status.length > 0) {
           for (const item of status) {
@@ -38,10 +50,10 @@ export class AlertProcessor {
                 issueEventsCount,
                 issueUsersCount,
                 item.alert,
-              )
+              );
               for (const action of item.alert.actions as unknown as Action[]) {
-                if (action.type === 'email') {
-                  const config = getConfig()
+                if (action.type === "email") {
+                  const config = getConfig();
                   if (config.email && config.email.server && config.email.from) {
                     email({
                       server: config.email.server,
@@ -50,10 +62,9 @@ export class AlertProcessor {
                       title: alertContent.title,
                       text: alertContent.text,
                       html: alertContent.html,
-                    })
+                    });
                   }
-                }
-                else if (action.type === 'webhook') {
+                } else if (action.type === "webhook") {
                   webhook(
                     {
                       title: alertContent.title,
@@ -62,7 +73,7 @@ export class AlertProcessor {
                     },
                     action,
                     this.httpService,
-                  )
+                  );
                 }
               }
 
@@ -72,23 +83,22 @@ export class AlertProcessor {
                   event: { connect: { id: data.event.id } },
                   issue: { connect: { id: data.issue.id } },
                 },
-              })
+              });
               await this.prisma.alert.update({
                 where: { id: item.alert.id },
                 data: { recentlyAt: new Date() },
-              })
+              });
             }
           }
         }
       }
-    }
-    catch (error) {
-      throw new ForbiddenException(4001100, error)
+    } catch (error) {
+      throw new ForbiddenException(4001100, error);
     }
   }
 
   @OnQueueError()
   handleError(error: Error) {
-    console.error(error)
+    console.error(error);
   }
 }

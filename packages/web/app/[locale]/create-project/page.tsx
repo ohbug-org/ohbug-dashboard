@@ -1,10 +1,9 @@
-import { type Metadata } from 'next'
-import CreateProject from './create-project'
+import { type Metadata } from "next";
 
-export const metadata: Metadata = { title: 'Create Project | Ohbug' }
+import CreateProject from "./create-project";
+
+export const metadata: Metadata = { title: "Create Project | Ohbug" };
 
 export default async function CreateProjectPage() {
-  return (
-    <CreateProject />
-  )
+  return <CreateProject />;
 }

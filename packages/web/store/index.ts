@@ -1,7 +1,8 @@
-import { create } from 'zustand'
-import { createProjectSlice } from './project'
-import { type ProjectSlice } from './project'
+import { create } from "zustand";
 
-type StoreState = ProjectSlice
+import { createProjectSlice } from "./project";
+import { type ProjectSlice } from "./project";
 
-export const useStore = create<StoreState>()((...args) => ({ ...createProjectSlice(...args) }))
+type StoreState = ProjectSlice;
+
+export const useStore = create<StoreState>()((...args) => ({ ...createProjectSlice(...args) }));

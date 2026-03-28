@@ -1,3 +1,3 @@
-import status from './status'
+import status from "./status";
 
-export { status }
+export { status };

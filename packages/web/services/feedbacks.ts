@@ -1,31 +1,33 @@
-import { PAGE_SIZE, pagination } from 'common'
-import { type Pagination } from 'common'
-import { serviceGetProject } from './projects'
-import { getPrisma } from '~/db'
+import { PAGE_SIZE, pagination } from "common";
+import { type Pagination } from "common";
+
+import { getPrisma } from "~/db";
+
+import { serviceGetProject } from "./projects";
 
 interface ServiceGetFeedbacksParams extends Pagination {
-  projectId: number
+  projectId: number;
 }
 export async function serviceGetFeedbacks({
   projectId,
   page = 0,
   pageSize = PAGE_SIZE,
 }: ServiceGetFeedbacksParams) {
-  const project = await serviceGetProject(projectId)
+  const project = await serviceGetProject(projectId);
   return getPrisma().feedback.findMany({
     where: { apiKey: project.apiKey },
     ...pagination({ page, pageSize }),
     include: { user: true },
-    orderBy: { createdAt: 'desc' },
-  })
+    orderBy: { createdAt: "desc" },
+  });
 }
 
 interface ServiceGetFeedbackParams {
-  id: string
+  id: string;
 }
 export function serviceGetFeedback({ id }: ServiceGetFeedbackParams) {
   return getPrisma().feedback.findUniqueOrThrow({
     where: { id },
     include: { user: true },
-  })
+  });
 }

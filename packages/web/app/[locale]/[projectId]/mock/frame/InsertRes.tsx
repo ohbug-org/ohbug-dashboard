@@ -1,23 +1,21 @@
-'use client'
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-import { Button } from '~/components/ui/button'
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 export default function InsertRes() {
   const handle = () => {
-    const head = document.querySelectorAll('head')[0]
-    const script = document.createElement('script')
-    script.type = 'text/javascript'
-    script.src = 'https://unpkg.com/lodash@4.17.21/lodash.js'
-    head.append(script)
-  }
+    const head = document.querySelectorAll("head")[0];
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://unpkg.com/lodash@4.17.21/lodash.js";
+    head.append(script);
+  };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          InsertRes
-        </CardTitle>
+        <CardTitle>InsertRes</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex">
@@ -25,5 +23,5 @@ export default function InsertRes() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

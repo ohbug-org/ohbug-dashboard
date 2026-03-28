@@ -1,19 +1,17 @@
-import { Injectable } from '@nestjs/common'
-import { InjectQueue } from '@nestjs/bull'
-import { Queue } from 'bull'
-import { ReceiveSourceMapFile } from 'common'
-import { ReceiveSourceMapDto } from './source-map.dto'
+import { InjectQueue } from "@nestjs/bull";
+import { Injectable } from "@nestjs/common";
+import { Queue } from "bull";
+import { ReceiveSourceMapFile } from "common";
+
+import { ReceiveSourceMapDto } from "./source-map.dto";
 
 @Injectable()
 export class SourceMapService {
-  constructor(@InjectQueue('sourceMap') private sourceMapQueue: Queue) {}
+  constructor(@InjectQueue("sourceMap") private sourceMapQueue: Queue) {}
 
-  async handleSourceMap(
-    sourceMapFile: ReceiveSourceMapFile,
-    body: ReceiveSourceMapDto,
-  ) {
+  async handleSourceMap(sourceMapFile: ReceiveSourceMapFile, body: ReceiveSourceMapDto) {
     await this.sourceMapQueue.add(
-      'file',
+      "file",
       {
         sourceMapFile,
         body,
@@ -23,6 +21,6 @@ export class SourceMapService {
         removeOnComplete: true,
         removeOnFail: true,
       },
-    )
+    );
   }
 }

@@ -1,12 +1,13 @@
-'use client'
+"use client";
 
-import { type MouseEventHandler } from 'react'
-import { Button } from '~/components/ui/button'
+import { type MouseEventHandler } from "react";
+
+import { Button } from "~/components/ui/button";
 
 interface Props {
-  isLoading?: boolean
-  isReachingEnd?: boolean
-  onClick: MouseEventHandler<HTMLButtonElement>
+  isLoading?: boolean;
+  isReachingEnd?: boolean;
+  onClick: MouseEventHandler<HTMLButtonElement>;
 }
 
 export default function LoadingMoreButton({ isLoading, isReachingEnd, onClick }: Props) {
@@ -18,13 +19,7 @@ export default function LoadingMoreButton({ isLoading, isReachingEnd, onClick }:
       variant="outline"
       onClick={onClick}
     >
-      {
-        isLoading
-          ? 'Loading...'
-          : isReachingEnd
-            ? 'No More Events'
-            : 'Load More'
-      }
+      {isLoading ? "Loading..." : isReachingEnd ? "No More Events" : "Load More"}
     </Button>
-  )
+  );
 }

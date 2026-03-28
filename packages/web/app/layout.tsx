@@ -1,9 +1,9 @@
-import { type ReactNode } from 'react'
+import { type ReactNode } from "react";
 
 interface Props {
-  children: ReactNode
+  children: ReactNode;
 }
 
 export default function RootLayout({ children }: Props) {
-  return children
+  return children;
 }

@@ -1,32 +1,30 @@
-'use client'
+"use client";
 
-import { client } from './index'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-import { Button } from '~/components/ui/button'
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+
+import { client } from "./index";
 
 function CustomReport() {
   const handleError = () => {
     try {
-      throw new Error('test custom report')
-    }
-    catch (error: any) {
+      throw new Error("test custom report");
+    } catch (error: any) {
       const event = client.createEvent({
-        category: 'error',
-        type: 'message',
+        category: "error",
+        type: "message",
         detail: {
           message: error.message,
           stack: error.stack,
         },
-      })
-      client?.notify(event)
+      });
+      client?.notify(event);
     }
-  }
+  };
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          CustomReport
-        </CardTitle>
+        <CardTitle>CustomReport</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex">
@@ -34,7 +32,7 @@ function CustomReport() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
-export default CustomReport
+export default CustomReport;

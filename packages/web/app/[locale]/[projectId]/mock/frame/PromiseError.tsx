@@ -1,18 +1,16 @@
-'use client'
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-import { Button } from '~/components/ui/button'
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 function PromiseError() {
   const handlePromise = () => {
-    Promise?.reject(new Error('fail'))
-  }
+    Promise?.reject(new Error("fail"));
+  };
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          Promise
-        </CardTitle>
+        <CardTitle>Promise</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex">
@@ -20,7 +18,7 @@ function PromiseError() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
-export default PromiseError
+export default PromiseError;

@@ -1,27 +1,25 @@
 {
   "name": "ohbug-dashboard",
   "version": "0.11.0",
-  "packageManager": "pnpm@8.7.5",
-  "type": "module",
-  "license": "Apache-2.0",
   "homepage": "https://github.com/ohbug-org/ohbug-dashboard#readme",
   "bugs": {
     "url": "https://github.com/ohbug-org/ohbug-dashboard/issues"
+  },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "xinyao",
+    "email": "hi@xinyao.me"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ohbug-org/ohbug-dashboard.git"
   },
-  "author": {
-    "name": "chenyueban",
-    "email": "jasonchan0527@gmail.com"
-  },
-  "funding": "https://github.com/sponsors/chenyueban",
+  "funding": "https://github.com/sponsors/xinyao27",
+  "type": "module",
   "sideEffects": false,
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
     "up": "taze major -Ir",
-    "prepare": "husky install",
+    "prepare": "vp config",
     "prebuild": "npx prisma generate && tsx scripts/createEnv.ts",
     "build": "cross-env NODE_ENV=production pnpm -r run build",
     "docker": "docker-compose -f ./docker-compose.development.yml up -d",
@@ -33,7 +31,9 @@
     "setup": "cross-env NODE_ENV=production pnpm run prebuild && npx prisma migrate deploy && npx prisma db seed",
     "studio": "npx prisma studio",
     "prepublishOnly": "pnpm run build",
-    "lint": "pnpm -r run lint",
+    "lint": "vp lint --fix",
+    "fmt": "vp fmt",
+    "check": "vp check --fix",
     "test": "pnpm -r run test",
     "release": "release-it"
   },
@@ -51,30 +51,36 @@
     "source-map-trace": "^0.2.6"
   },
   "devDependencies": {
-    "@antfu/ni": "^0.21.8",
-    "@babel/types": "^7.22.17",
-    "@chenyueban/eslint-config": "^3.0.10",
-    "@chenyueban/tsconfig": "^3.0.10",
-    "@commitlint/cli": "^17.7.1",
     "@release-it/conventional-changelog": "^7.0.1",
-    "@swc/cli": "^0.1.62",
-    "@swc/core": "^1.3.84",
     "@types/js-yaml": "^4.0.5",
     "@types/node": "^20.6.0",
     "@types/ramda": "^0.29.3",
-    "commitizen": "^4.3.0",
     "cross-env": "^7.0.3",
-    "cz-conventional-changelog": "^3.3.0",
-    "eslint": "^8.49.0",
-    "husky": "^8.0.3",
-    "lint-staged": "^14.0.1",
     "prisma": "^5.3.0",
     "release-it": "^16.1.5",
     "rimraf": "^5.0.1",
-    "taze": "^0.11.2",
-    "tsup": "^7.2.0",
+    "taze": "latest",
     "tsx": "^3.12.9",
-    "typescript": "^5.2.2"
+    "typescript": "~5.9.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@latest",
+    "vite-plus": "latest"
+  },
+  "packageManager": "pnpm@10.32.1",
+  "pnpm": {
+    "overrides": {
+      "vite": "npm:@voidzero-dev/vite-plus-core@latest",
+      "vitest": "npm:@voidzero-dev/vite-plus-test@latest"
+    },
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "@nestjs/core",
+      "source-map-trace",
+      "nestjs-pino",
+      "msgpackr-extract"
+    ]
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

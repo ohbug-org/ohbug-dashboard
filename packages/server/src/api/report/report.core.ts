@@ -1,9 +1,7 @@
-import { EventTypes } from '@ohbug/core'
-import { md5 } from 'common'
-import {
-  AggregationDataAndMetaData,
-  OhbugEventDetail,
-} from './report.interface'
+import { EventTypes } from "@ohbug/core";
+import { md5 } from "common";
+
+import { AggregationDataAndMetaData, OhbugEventDetail } from "./report.interface";
 
 /**
  * 根据不同 error detail 返回可用于聚合的字段
@@ -17,40 +15,28 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
 ): AggregationDataAndMetaData {
   switch (type) {
     case EventTypes.UNCAUGHT_ERROR: {
-      const filename = detail.filename?.split?.('?')?.[0]
+      const filename = detail.filename?.split?.("?")?.[0];
       return {
-        agg: [
-          detail.name,
-          detail.message,
-          filename,
-          detail.lineno,
-          detail.colno,
-        ],
+        agg: [detail.name, detail.message, filename, detail.lineno, detail.colno],
         metadata: {
           type,
           message: detail.message,
           filename: detail.filename,
           others: detail.stack,
         },
-      }
+      };
     }
     case EventTypes.UNHANDLEDREJECTION_ERROR: {
-      const filename = detail.filename?.split?.('?')?.[0]
+      const filename = detail.filename?.split?.("?")?.[0];
       return {
-        agg: [
-          detail.name,
-          detail.message,
-          filename,
-          detail.lineno,
-          detail.colno,
-        ],
+        agg: [detail.name, detail.message, filename, detail.lineno, detail.colno],
         metadata: {
           type,
           message: detail.message,
           filename: detail.filename,
           others: detail.stack,
         },
-      }
+      };
     }
     case EventTypes.UNKNOWN_ERROR:
       return {
@@ -59,7 +45,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           type,
           message: detail.message,
         },
-      }
+      };
     case EventTypes.RESOURCE_ERROR:
       return {
         agg: [
@@ -76,7 +62,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           message: detail.message,
           others: detail.selector,
         },
-      }
+      };
     case EventTypes.AJAX_ERROR:
       return {
         agg: [detail.req?.url, detail.req?.method],
@@ -85,7 +71,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           message: detail.req?.url,
           others: detail.req?.method,
         },
-      }
+      };
     case EventTypes.FETCH_ERROR:
       return {
         agg: [detail.req?.url, detail.req?.method],
@@ -94,7 +80,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           message: detail.req?.url,
           others: detail.req?.method,
         },
-      }
+      };
     case EventTypes.WEBSOCKET_ERROR:
       return {
         agg: [detail.url],
@@ -102,21 +88,16 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           type,
           message: detail.url,
         },
-      }
+      };
     case EventTypes.REACT:
       return {
-        agg: [
-          detail.name,
-          detail.message,
-          detail.errorInfo,
-          detail.stack,
-        ],
+        agg: [detail.name, detail.message, detail.errorInfo, detail.stack],
         metadata: {
           type,
           message: detail.message,
           others: detail.errorInfo,
         },
-      }
+      };
     case EventTypes.VUE:
       return {
         agg: [
@@ -134,7 +115,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           filename: detail.file,
           others: detail.errorInfo,
         },
-      }
+      };
     case EventTypes.MINIAPP_ERROR:
       return {
         agg: detail?.stack ? [detail.message, detail.stack] : [detail.message],
@@ -143,7 +124,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           message: detail.message,
           stack: detail?.stack,
         },
-      }
+      };
     case EventTypes.MINIAPP_UNHANDLEDREJECTION_ERROR:
       return {
         agg: detail?.stack ? [detail.message, detail.stack] : [detail.message],
@@ -152,7 +133,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           message: detail.message,
           stack: detail?.stack,
         },
-      }
+      };
     case EventTypes.MINIAPP_PAGENOTFOUND_ERROR:
       return {
         agg: [detail?.message, detail?.path, detail.query, detail.isEntryPage],
@@ -162,7 +143,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           path: detail.path,
           query: detail.query,
         },
-      }
+      };
     case EventTypes.MINIAPP_MEMORYWARNING_ERROR:
       return {
         agg: [detail?.message, detail?.level],
@@ -171,7 +152,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           message: detail.message,
           level: detail.level,
         },
-      }
+      };
     default:
       return {
         agg: [detail.message],
@@ -179,7 +160,7 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
           type,
           message: detail.message,
         },
-      }
+      };
   }
 }
 
@@ -189,9 +170,11 @@ export function switchErrorDetailAndGetAggregationDataAndMetaData(
  * @param aggregationData
  */
 export function getMd5FromAggregationData(...aggregationData: any[]): string {
-  const data = aggregationData.map((item) => {
-    if (typeof item === 'object') return JSON.stringify(item)
-    return item
-  }).join(',')
-  return md5(data)
+  const data = aggregationData
+    .map((item) => {
+      if (typeof item === "object") return JSON.stringify(item);
+      return item;
+    })
+    .join(",");
+  return md5(data);
 }

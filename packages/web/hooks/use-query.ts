@@ -1,65 +1,63 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useToast } from '~/components/ui/use-toast'
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useToast } from "~/components/ui/use-toast";
 
 interface State<T> {
-  isLoading: boolean
-  error?: Error
-  data?: T
+  isLoading: boolean;
+  error?: Error;
+  data?: T;
 }
 interface Options {
-  enabled?: boolean
-  deps?: any[]
+  enabled?: boolean;
+  deps?: any[];
 }
 
-export function useQuery<T = any>(
-  fn: () => (Promise<T>),
-  options?: Options,
-) {
-  const { toast } = useToast()
-  const { enabled = true, deps = [] } = options ?? {}
-  const lastCallId = useRef(0)
-  const [state, set] = useState<State<T>>({ isLoading: false })
+export function useQuery<T = any>(fn: () => Promise<T>, options?: Options) {
+  const { toast } = useToast();
+  const { enabled = true, deps = [] } = options ?? {};
+  const lastCallId = useRef(0);
+  const [state, set] = useState<State<T>>({ isLoading: false });
   const mutate = useCallback(() => {
-    const callId = ++lastCallId.current
-    set(prevState => ({
+    const callId = ++lastCallId.current;
+    set((prevState) => ({
       ...prevState,
       isLoading: true,
-    }))
+    }));
     return fn()
       .then((res) => {
         if (callId === lastCallId.current) {
-          set(prevState => ({
+          set((prevState) => ({
             ...prevState,
             data: res,
             isLoading: false,
-          }))
+          }));
         }
-        return res
+        return res;
       })
       .catch((error) => {
         if (callId === lastCallId.current) {
-          set(prevState => ({
+          set((prevState) => ({
             ...prevState,
             error,
             isLoading: false,
-          }))
+          }));
           toast({
-            title: 'Error',
+            title: "Error",
             description: error.message,
-            variant: 'destructive',
-          })
+            variant: "destructive",
+          });
         }
-        return error
-      })
-  }, [fn, ...deps])
+        return error;
+      });
+  }, [fn, ...deps]);
   useEffect(() => {
     if (enabled) {
-      mutate()
+      mutate();
     }
-  }, [enabled, ...deps])
+  }, [enabled, ...deps]);
 
   return {
     ...state,
     mutate,
-  }
+  };
 }

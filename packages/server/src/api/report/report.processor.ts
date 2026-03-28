@@ -1,24 +1,27 @@
-import { InjectQueue, OnQueueError, Process, Processor } from '@nestjs/bull'
-import { Job, Queue } from 'bull'
-import { Prisma } from '@prisma/client'
-import { CreateEventParams, CreateFeedbackParams, CreateMetricParams, CreateViewParams, GetAlertStatusParams } from './report.interface'
-import { ForbiddenException, PrismaService } from '~/common'
+import { InjectQueue, OnQueueError, Process, Processor } from "@nestjs/bull";
+import { Prisma } from "@prisma/client";
+import { Job, Queue } from "bull";
 
-@Processor('document')
+import { ForbiddenException, PrismaService } from "~/common";
+
+import {
+  CreateEventParams,
+  CreateFeedbackParams,
+  CreateMetricParams,
+  CreateViewParams,
+  GetAlertStatusParams,
+} from "./report.interface";
+
+@Processor("document")
 export class ReportProcessor {
   constructor(
     private readonly prisma: PrismaService,
-    @InjectQueue('alert') private alertQueue: Queue,
+    @InjectQueue("alert") private alertQueue: Queue,
   ) {}
 
-  async CreateEvent({
-    event,
-    issueIntro,
-    userIntro,
-    metadata,
-  }: CreateEventParams) {
+  async CreateEvent({ event, issueIntro, userIntro, metadata }: CreateEventParams) {
     try {
-      const now = new Date()
+      const now = new Date();
       const createEventOperation = this.prisma.event.create({
         data: {
           apiKey: event.apiKey,
@@ -74,7 +77,7 @@ export class ReportProcessor {
           },
         },
         include: { issue: true },
-      })
+      });
       const updateIssueOperation = this.prisma.issue.update({
         where: { id: issueIntro },
         data: {
@@ -91,21 +94,20 @@ export class ReportProcessor {
             },
           },
         },
-      })
+      });
       const updateEventUserOperation = this.prisma.eventUser.update({
         where: { id: userIntro },
         data: { updatedAt: now },
-      })
+      });
       const [result] = await this.prisma.$transaction([
         createEventOperation,
         updateIssueOperation,
         updateEventUserOperation,
-      ])
-      return result
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001003, error)
+      ]);
+      return result;
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001003, error);
     }
   }
 
@@ -154,11 +156,10 @@ export class ReportProcessor {
             },
           },
         },
-      })
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001004, error)
+      });
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001004, error);
     }
   }
 
@@ -183,7 +184,9 @@ export class ReportProcessor {
                 ...feedback.user,
                 id: userIntro,
                 ipAddress: feedback.user.ipAddress!,
-                metadata: feedback.user.metadata ? JSON.stringify(feedback.user.metadata) : undefined,
+                metadata: feedback.user.metadata
+                  ? JSON.stringify(feedback.user.metadata)
+                  : undefined,
                 projects: {
                   connectOrCreate: {
                     where: {
@@ -202,11 +205,10 @@ export class ReportProcessor {
             },
           },
         },
-      })
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001005, error)
+      });
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001005, error);
     }
   }
 
@@ -249,11 +251,10 @@ export class ReportProcessor {
             },
           },
         },
-      })
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001006, error)
+      });
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001006, error);
     }
   }
 
@@ -296,152 +297,141 @@ export class ReportProcessor {
             },
           },
         },
-      })
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001007, error)
+      });
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001007, error);
     }
   }
 
-  @Process('event')
+  @Process("event")
   async handleEvent(job: Job) {
     try {
-      const data = job.data as CreateEventParams
+      const data = job.data as CreateEventParams;
 
       if (data) {
         // 1. 查询有没有对应的 project
-        const apiKey = data.event.apiKey
+        const apiKey = data.event.apiKey;
         const project = await this.prisma.project.findUniqueOrThrow({
           where: { apiKey },
           include: { alerts: true },
-        })
+        });
 
         if (project) {
           // 2. 创建 issue/event (postgres)
-          const event = await this.CreateEvent(data)
+          const event = await this.CreateEvent(data);
 
           // 3. 拿到对应的 alert 配置
-          const alerts = project.alerts
+          const alerts = project.alerts;
           if (event && event.issue && alerts.length > 0) {
             const getAlertStatusParams: GetAlertStatusParams = {
               event,
               issue: event.issue,
               alerts,
-            }
+            };
             await this.alertQueue.add(getAlertStatusParams, {
               delay: 1000,
               removeOnComplete: true,
               removeOnFail: true,
               priority: 2,
-            })
+            });
           }
-        }
-        else {
-          throw new Error(`Project not found for apiKey: ${apiKey}`)
+        } else {
+          throw new Error(`Project not found for apiKey: ${apiKey}`);
         }
       }
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001003, error)
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001003, error);
     }
   }
 
-  @Process('metric')
+  @Process("metric")
   async handleMetrics(job: Job) {
     try {
-      const data = job.data as CreateMetricParams
+      const data = job.data as CreateMetricParams;
 
       if (data) {
-        const apiKey = data.metric.apiKey
-        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } })
+        const apiKey = data.metric.apiKey;
+        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } });
 
         if (project) {
-          await this.CreateMetric(data)
-        }
-        else {
-          throw new Error(`Project not found for apiKey: ${apiKey}`)
+          await this.CreateMetric(data);
+        } else {
+          throw new Error(`Project not found for apiKey: ${apiKey}`);
         }
       }
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001004, error)
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001004, error);
     }
   }
 
-  @Process('feedback')
+  @Process("feedback")
   async handleFeedback(job: Job) {
     try {
-      const data = job.data as CreateFeedbackParams
+      const data = job.data as CreateFeedbackParams;
 
       if (data) {
-        const apiKey = data.feedback.apiKey
-        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } })
+        const apiKey = data.feedback.apiKey;
+        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } });
 
         if (project) {
-          await this.CreateFeedback(data)
-        }
-        else {
-          throw new Error(`Project not found for apiKey: ${apiKey}`)
+          await this.CreateFeedback(data);
+        } else {
+          throw new Error(`Project not found for apiKey: ${apiKey}`);
         }
       }
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001005, error)
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001005, error);
     }
   }
 
-  @Process('pageView')
+  @Process("pageView")
   async handlePageView(job: Job) {
     try {
-      const data = job.data as CreateViewParams
+      const data = job.data as CreateViewParams;
 
       if (data) {
-        const apiKey = data.view.apiKey
-        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } })
+        const apiKey = data.view.apiKey;
+        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } });
 
         if (project) {
-          await this.CreatePageView(data)
-        }
-        else {
-          throw new Error(`Project not found for apiKey: ${apiKey}`)
+          await this.CreatePageView(data);
+        } else {
+          throw new Error(`Project not found for apiKey: ${apiKey}`);
         }
       }
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001006, error)
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001006, error);
     }
   }
 
-  @Process('userView')
+  @Process("userView")
   async handleUserView(job: Job) {
     try {
-      const data = job.data as CreateViewParams
+      const data = job.data as CreateViewParams;
 
       if (data) {
-        const apiKey = data.view.apiKey
-        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } })
+        const apiKey = data.view.apiKey;
+        const project = await this.prisma.project.findUniqueOrThrow({ where: { apiKey } });
 
         if (project) {
-          await this.CreateUserView(data)
-        }
-        else {
-          throw new Error(`Project not found for apiKey: ${apiKey}`)
+          await this.CreateUserView(data);
+        } else {
+          throw new Error(`Project not found for apiKey: ${apiKey}`);
         }
       }
-    }
-    catch (error) {
-      console.error(error)
-      throw new ForbiddenException(4001007, error)
+    } catch (error) {
+      console.error(error);
+      throw new ForbiddenException(4001007, error);
     }
   }
 
   @OnQueueError()
   handleError(error: Error) {
-    console.error(error)
+    console.error(error);
   }
 }

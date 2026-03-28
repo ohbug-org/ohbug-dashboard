@@ -1,14 +1,17 @@
-import { unlink } from 'node:fs/promises'
-import { Process, Processor } from '@nestjs/bull'
-import { nanoid } from 'nanoid'
-import { Job } from 'bull'
-import { Prisma, Project, Release } from '@prisma/client'
-import { ReceiveSourceMapFile, SourceMapData } from 'common'
-import { maxSourceMap } from '../source-map/source-map.constant'
-import { ReceiveSourceMapDto } from '../source-map/source-map.dto'
-import { ForbiddenException, PrismaService } from '~/common'
+import { unlink } from "node:fs/promises";
 
-@Processor('sourceMap')
+import { Process, Processor } from "@nestjs/bull";
+import { Prisma, Project, Release } from "@prisma/client";
+import { Job } from "bull";
+import { ReceiveSourceMapFile, SourceMapData } from "common";
+import { nanoid } from "nanoid";
+
+import { ForbiddenException, PrismaService } from "~/common";
+
+import { maxSourceMap } from "../source-map/source-map.constant";
+import { ReceiveSourceMapDto } from "../source-map/source-map.dto";
+
+@Processor("sourceMap")
 export class SourceMapProcessor {
   constructor(private readonly prisma: PrismaService) {}
 
@@ -33,47 +36,47 @@ export class SourceMapProcessor {
         sourceMaps: sourceMaps as unknown as Prisma.InputJsonArray,
         project: { connect: { id: project.id } },
       },
-    })
+    });
   }
 
-  @Process('file')
+  @Process("file")
   async handleSourceMap(job: Job) {
-    const data = job.data
+    const data = job.data;
     try {
       const project = await this.prisma.project.findUniqueOrThrow({
         where: { apiKey: data.body.apiKey },
         include: { releases: true },
-      })
+      });
       if (data.sourceMapFile && project) {
         const sourceMap = {
           ...data.sourceMapFile,
           id: nanoid(),
-        }
+        };
         // 没有 release
-        if (project.releases.length === 0) return this.createRelease([sourceMap], data.body, project)
+        if (project.releases.length === 0)
+          return this.createRelease([sourceMap], data.body, project);
 
-        const { appVersion } = data.body || {}
+        const { appVersion } = data.body || {};
         // 看是否达到上限
-        const release = project.releases.find(release => release.appVersion === appVersion)
+        const release = project.releases.find((release) => release.appVersion === appVersion);
         if (release) {
-          const sourceMaps = release?.sourceMaps as unknown as SourceMapData || []
+          const sourceMaps = (release?.sourceMaps as unknown as SourceMapData) || [];
           if (sourceMaps.length < maxSourceMap) {
-            return this.createRelease([...sourceMaps, sourceMap], data.body, project, release)
+            return this.createRelease([...sourceMaps, sourceMap], data.body, project, release);
           }
           // 已经达到上限 删除最旧的
-          const deleteSourceMap = sourceMaps.shift()
+          const deleteSourceMap = sourceMaps.shift();
           if (deleteSourceMap) {
-            await unlink(deleteSourceMap.path)
-            sourceMaps.push(sourceMap)
-            return this.createRelease(sourceMaps, data.body, project, release)
+            await unlink(deleteSourceMap.path);
+            sourceMaps.push(sourceMap);
+            return this.createRelease(sourceMaps, data.body, project, release);
           }
         }
-        return this.createRelease([sourceMap], data.body, project)
+        return this.createRelease([sourceMap], data.body, project);
       }
-      throw new Error('project not found')
-    }
-    catch (error) {
-      throw new ForbiddenException(4001200, error)
+      throw new Error("project not found");
+    } catch (error) {
+      throw new ForbiddenException(4001200, error);
     }
   }
 }

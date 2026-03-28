@@ -1,14 +1,22 @@
-'use client'
+"use client";
 
-import { useCallback } from 'react'
-import { useForm } from 'react-hook-form'
-import { useLocalStorage } from 'react-use'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { type OhbugConfig } from '@ohbug/types'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '~/components/ui/form'
-import { Input } from '~/components/ui/input'
-import { Button } from '~/components/ui/button'
+import { zodResolver } from "@hookform/resolvers/zod";
+import { type OhbugConfig } from "@ohbug/types";
+import { useCallback } from "react";
+import { useForm } from "react-hook-form";
+import { useLocalStorage } from "react-use";
+import { z } from "zod";
+
+import { Button } from "~/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "~/components/ui/form";
+import { Input } from "~/components/ui/input";
 
 const formSchema = z.object({
   apiKey: z.string(),
@@ -17,31 +25,29 @@ const formSchema = z.object({
   endpoint: z.string(),
   releaseStage: z.string(),
   maxActions: z.number().min(1),
-})
+});
 
 interface Props {
-  defaultConfig: OhbugConfig
+  defaultConfig: OhbugConfig;
 }
 
 function Config({ defaultConfig }: Props) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: defaultConfig,
-  })
-  const [, setValue, remove] = useLocalStorage('MOCK_CONFIG', defaultConfig)
+  });
+  const [, setValue, remove] = useLocalStorage("MOCK_CONFIG", defaultConfig);
   const onSubmit = useCallback((values: z.infer<typeof formSchema>) => {
-    setValue(values)
-  }, [])
+    setValue(values);
+  }, []);
   const handleReset = useCallback(() => {
-    remove()
-    window.location.reload()
-  }, [])
+    remove();
+    window.location.reload();
+  }, []);
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)}>
         <FormField
           control={form.control}
           name="apiKey"
@@ -49,10 +55,7 @@ function Config({ defaultConfig }: Props) {
             <FormItem>
               <FormLabel>apiKey</FormLabel>
               <FormControl>
-                <Input
-                  {...field}
-                  disabled
-                />
+                <Input {...field} disabled />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -108,10 +111,7 @@ function Config({ defaultConfig }: Props) {
             <FormItem>
               <FormLabel>releaseStage</FormLabel>
               <FormControl>
-                <Input
-                  {...field}
-                  disabled
-                />
+                <Input {...field} disabled />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -125,33 +125,22 @@ function Config({ defaultConfig }: Props) {
             <FormItem>
               <FormLabel>maxActions</FormLabel>
               <FormControl>
-                <Input
-                  {...field}
-                  type="number"
-                />
+                <Input {...field} type="number" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button
-          className="mr-2"
-          size="sm"
-          type="submit"
-        >
+        <Button className="mr-2" size="sm" type="submit">
           Save
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handleReset}
-        >
+        <Button size="sm" variant="outline" onClick={handleReset}>
           Reset
         </Button>
       </form>
     </Form>
-  )
+  );
 }
 
-export default Config
+export default Config;

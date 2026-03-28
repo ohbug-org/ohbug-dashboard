@@ -5,7 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "cross-env PORT=3000 node server.js",
-    "lint": "tsc && eslint . --fix"
+    "lint": "tsc && vp lint --fix"
   },
   "dependencies": {
     "@egoist/tailwindcss-icons": "^1.1.0",

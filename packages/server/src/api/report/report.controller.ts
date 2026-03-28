@@ -1,6 +1,7 @@
-import { Body, Controller, HttpCode, Ip, Post, Req } from '@nestjs/common'
-import { OhbugEvent } from '@ohbug/types'
-import { ReportService } from './report.service'
+import { Body, Controller, HttpCode, Ip, Post, Req } from "@nestjs/common";
+import { OhbugEvent } from "@ohbug/types";
+
+import { ReportService } from "./report.service";
 
 /**
  * 用于接收上报数据
@@ -19,7 +20,14 @@ export class ReportController {
    */
   @Post()
   @HttpCode(204)
-  async receiveEventFromPost(@Body() event: OhbugEvent<any> | string, @Ip() ip: string, @Req() req: any) {
-    this.reportService.handleEvent(event, req.headers?.['x-real-ip'] || req.headers?.['x-forwarded-for'] || ip)
+  async receiveEventFromPost(
+    @Body() event: OhbugEvent<any> | string,
+    @Ip() ip: string,
+    @Req() req: any,
+  ) {
+    this.reportService.handleEvent(
+      event,
+      req.headers?.["x-real-ip"] || req.headers?.["x-forwarded-for"] || ip,
+    );
   }
 }

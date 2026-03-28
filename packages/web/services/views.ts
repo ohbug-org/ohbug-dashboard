@@ -1,45 +1,54 @@
-import { type Prisma } from '@prisma/client'
-import { getPrisma } from '~/db'
+import { type Prisma } from "@prisma/client";
+
+import { getPrisma } from "~/db";
 
 interface serviceGetUserViewParams {
-  apiKey: string
-  expirationDate?: Date
-  startDate?: Date
+  apiKey: string;
+  expirationDate?: Date;
+  startDate?: Date;
 }
-export function serviceGetUserView({ apiKey, expirationDate = new Date(), startDate }: serviceGetUserViewParams) {
+export function serviceGetUserView({
+  apiKey,
+  expirationDate = new Date(),
+  startDate,
+}: serviceGetUserViewParams) {
   const options: Prisma.UserViewCountArgs = {
     where: {
       apiKey,
       createdAt: { lte: expirationDate },
     },
-  }
+  };
   if (startDate) {
-    (options.where!.createdAt as Prisma.DateTimeFilter).gte = startDate
+    (options.where!.createdAt as Prisma.DateTimeFilter).gte = startDate;
   }
-  return getPrisma().userView.count(options)
+  return getPrisma().userView.count(options);
 }
 
 interface serviceGetPageViewParams {
-  apiKey: string
-  expirationDate?: Date
-  startDate?: Date
+  apiKey: string;
+  expirationDate?: Date;
+  startDate?: Date;
 }
-export function serviceGetPageView({ apiKey, expirationDate = new Date(), startDate }: serviceGetPageViewParams) {
+export function serviceGetPageView({
+  apiKey,
+  expirationDate = new Date(),
+  startDate,
+}: serviceGetPageViewParams) {
   const options: Prisma.PageViewCountArgs = {
     where: {
       apiKey,
       createdAt: { lte: expirationDate },
     },
-  }
+  };
   if (startDate) {
-    (options.where!.createdAt as Prisma.DateTimeFilter).gte = startDate
+    (options.where!.createdAt as Prisma.DateTimeFilter).gte = startDate;
   }
-  return getPrisma().pageView.count(options)
+  return getPrisma().pageView.count(options);
 }
 
-export type PVGroupResult = { value: string; count: number }[]
+export type PVGroupResult = { value: string; count: number }[];
 interface serviceGetPVPathGroupResultParams {
-  apiKey: string
+  apiKey: string;
 }
 export function serviceGetPVPathGroupResult({ apiKey }: serviceGetPVPathGroupResultParams) {
   return getPrisma().$queryRaw<PVGroupResult>`
@@ -49,11 +58,11 @@ WHERE "PageView"."apiKey" = ${apiKey}
 GROUP BY value
 ORDER BY value ASC
 LIMIT 10;
-`
+`;
 }
 
 interface serviceGetPVReferrerGroupResultParams {
-  apiKey: string
+  apiKey: string;
 }
 export function serviceGetPVReferrerGroupResult({ apiKey }: serviceGetPVReferrerGroupResultParams) {
   return getPrisma().$queryRaw<PVGroupResult>`
@@ -63,5 +72,5 @@ WHERE "PageView"."apiKey" = ${apiKey}
 GROUP BY value
 ORDER BY value ASC
 LIMIT 10;
-`
+`;
 }

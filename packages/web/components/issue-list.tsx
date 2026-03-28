@@ -1,144 +1,154 @@
-'use client'
+"use client";
 
-import { useCallback, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
-import { type Issue } from 'common'
-import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
-import { useDebounce } from 'react-use'
-import { useAtom } from 'jotai'
-import { type ReactNode } from 'react'
-import { type ColumnDef, type PaginationState } from '@tanstack/react-table'
-import { type SearchIssuesOrderBy } from '~/services/issues'
+import { type ColumnDef, type PaginationState } from "@tanstack/react-table";
+import { type Issue } from "common";
+import dayjs from "dayjs";
+import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { type ReactNode } from "react";
+import { useDebounce } from "react-use";
+
+import { issueSortAtom } from "~/atoms/issue";
+import LineChart from "~/components/charts/line-chart";
+import DataTable from "~/components/data-table";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
-  serviceDeleteIssues,
-  serviceGetIssues,
-  serviceGetIssuesTrends,
-} from '~/services/issues'
-import { renderStringOrJson } from '~/libs/utils'
-import useCurrentProject from '~/hooks/use-current-project'
-import { useQuery } from '~/hooks/use-query'
-import { useInfinite } from '~/hooks/use-infinite'
-import { issueSortAtom } from '~/atoms/issue'
-import LineChart from '~/components/charts/line-chart'
-import DataTable from '~/components/data-table'
-import { useToast } from '~/components/ui/use-toast'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '~/components/ui/dropdown-menu'
-import { Button } from '~/components/ui/button'
-import { Switch } from '~/components/ui/switch'
-import { Label } from '~/components/ui/label'
-import { Badge } from '~/components/ui/badge'
-import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip'
-import { Input } from '~/components/ui/input'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
-import { Checkbox } from '~/components/ui/checkbox'
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Switch } from "~/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
+import { useToast } from "~/components/ui/use-toast";
+import useCurrentProject from "~/hooks/use-current-project";
+import { useInfinite } from "~/hooks/use-infinite";
+import { useQuery } from "~/hooks/use-query";
+import { renderStringOrJson } from "~/libs/utils";
+import { type SearchIssuesOrderBy } from "~/services/issues";
+import { serviceDeleteIssues, serviceGetIssues, serviceGetIssuesTrends } from "~/services/issues";
 
 interface Props {
-  empty: ReactNode
+  empty: ReactNode;
 }
 
 export default function IssueList({ empty }: Props) {
-  const { toast } = useToast()
-  const t = useTranslations('Issues')
-  const ct = useTranslations('Common')
-  const { projectId } = useCurrentProject()
-  const [open, setOpen] = useState(false)
-  const cancelRef = useRef(null)
-  const [orderBy, setOrderBy] = useAtom(issueSortAtom)
-  const [query, setQuery] = useState('')
-  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const { toast } = useToast();
+  const t = useTranslations("Issues");
+  const ct = useTranslations("Common");
+  const { projectId } = useCurrentProject();
+  const [open, setOpen] = useState(false);
+  const cancelRef = useRef(null);
+  const [orderBy, setOrderBy] = useAtom(issueSortAtom);
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   useDebounce(
     () => {
-      setDebouncedQuery(query)
+      setDebouncedQuery(query);
     },
     500,
     [query],
-  )
-  const { data, setSize, mutate }
-    = useInfinite<Issue>(
-      index =>
-        serviceGetIssues({
-          page: index + 1,
-          projectId: projectId!,
-          orderBy,
-          query: debouncedQuery,
-        }),
-      {
-        enabled: projectId !== undefined,
-        deps: [projectId, orderBy, debouncedQuery],
-        pagination: true,
-      },
-    )
-  const [chartType, setChartType] = useState<'24h' | '14d'>('24h')
+  );
+  const { data, setSize, mutate } = useInfinite<Issue>(
+    (index) =>
+      serviceGetIssues({
+        page: index + 1,
+        projectId: projectId!,
+        orderBy,
+        query: debouncedQuery,
+      }),
+    {
+      enabled: projectId !== undefined,
+      deps: [projectId, orderBy, debouncedQuery],
+      pagination: true,
+    },
+  );
+  const [chartType, setChartType] = useState<"24h" | "14d">("24h");
   const { data: trends } = useQuery(
     () =>
       serviceGetIssuesTrends({
-        ids: data!.map(issue => issue.id).join(','),
+        ids: data!.map((issue) => issue.id).join(","),
         type: chartType,
       }),
     {
       enabled: !!data,
       deps: [data, chartType],
     },
-  )
+  );
 
   const columns = useMemo<ColumnDef<Issue>[]>(
-    () => ([
+    () => [
       {
-        id: 'select',
+        id: "select",
         header: ({ table }) => (
           <Checkbox
             aria-label="Select all"
             checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
           />
         ),
         cell: ({ row }) => (
           <Checkbox
             aria-label="Select row"
             checked={row.getIsSelected()}
-            onCheckedChange={value => row.toggleSelected(!!value)}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
           />
         ),
       },
       {
-        id: 'title',
+        id: "title",
         header: ({ table }) => {
           const handleDeleteIssue = () => {
-            const checkedIssues = table.getFilteredSelectedRowModel().rows
-            serviceDeleteIssues(checkedIssues.map(v => v.id))
+            const checkedIssues = table.getFilteredSelectedRowModel().rows;
+            serviceDeleteIssues(checkedIssues.map((v) => v.id))
               .then(() => {
                 toast({
-                  title: 'Issue Deleted!',
-                  description: 'Your issues has been deleted!',
-                })
-                mutate()
+                  title: "Issue Deleted!",
+                  description: "Your issues has been deleted!",
+                });
+                mutate();
               })
               .catch((error) => {
                 toast({
-                  title: 'Alert Delete Error',
+                  title: "Alert Delete Error",
                   description: error.message,
-                  variant: 'destructive',
-                })
+                  variant: "destructive",
+                });
               })
-              .finally(() => setOpen(false))
-          }
+              .finally(() => setOpen(false));
+          };
 
           return (
             <div className="flex gap-2">
-              <Select
-                value={orderBy}
-                onValueChange={e => setOrderBy(e as SearchIssuesOrderBy)}
-              >
+              <Select value={orderBy} onValueChange={(e) => setOrderBy(e as SearchIssuesOrderBy)}>
                 <SelectTrigger className="w-60">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="updatedAt">{t('orderByUpdatedAt')}</SelectItem>
-                  <SelectItem value="createdAt">{t('orderByCreatedAt')}</SelectItem>
-                  <SelectItem value="events">{t('orderByEvents')}</SelectItem>
-                  <SelectItem value="users">{t('orderByUsers')}</SelectItem>
+                  <SelectItem value="updatedAt">{t("orderByUpdatedAt")}</SelectItem>
+                  <SelectItem value="createdAt">{t("orderByCreatedAt")}</SelectItem>
+                  <SelectItem value="events">{t("orderByEvents")}</SelectItem>
+                  <SelectItem value="users">{t("orderByUsers")}</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -153,48 +163,35 @@ export default function IssueList({ empty }: Props) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56">
-                  <DropdownMenuItem
-                    key="delete"
-                    onClick={() => setOpen(true)}
-                  >
+                  <DropdownMenuItem key="delete" onClick={() => setOpen(true)}>
                     Delete
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Dialog
-                open={open}
-                onOpenChange={setOpen}
-              >
+              <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent>
                   <DialogHeader className="text-lg font-bold">
                     <DialogTitle>
-                      Are you sure you want to delete this {table.getFilteredSelectedRowModel().rows.length} issue?
+                      Are you sure you want to delete this{" "}
+                      {table.getFilteredSelectedRowModel().rows.length} issue?
                     </DialogTitle>
                   </DialogHeader>
-                  <div>{t('deleteIssuesConfirm')}</div>
+                  <div>{t("deleteIssuesConfirm")}</div>
                   <DialogFooter>
-                    <Button
-                      ref={cancelRef}
-                      variant="outline"
-                      onClick={() => setOpen(false)}
-                    >
+                    <Button ref={cancelRef} variant="outline" onClick={() => setOpen(false)}>
                       Cancel
                     </Button>
-                    <Button
-                      className="ml-3"
-                      variant="destructive"
-                      onClick={handleDeleteIssue}
-                    >
+                    <Button className="ml-3" variant="destructive" onClick={handleDeleteIssue}>
                       Delete
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
-          )
+          );
         },
         cell: ({ row }) => {
-          const metadata = JSON.parse(row.original.metadata) || {}
+          const metadata = JSON.parse(row.original.metadata) || {};
           return (
             <div>
               <Link
@@ -203,16 +200,11 @@ export default function IssueList({ empty }: Props) {
               >
                 {/* title */}
                 <span className="font-semibold mr-2">{row.original.type}</span>
-                {
-                  row.original.releaseStage === 'mock' && (
-                    <Badge
-                      className="mr-2"
-                      variant="outline"
-                    >
-                      Mock
-                    </Badge>
-                  )
-              }
+                {row.original.releaseStage === "mock" && (
+                  <Badge className="mr-2" variant="outline">
+                    Mock
+                  </Badge>
+                )}
                 {/* second description */}
                 <code className="text-stone-500">
                   {renderStringOrJson(metadata.filename ?? metadata.others)}
@@ -220,9 +212,7 @@ export default function IssueList({ empty }: Props) {
               </Link>
               {/* message */}
               <div className="text-stone-500 line-clamp-2">
-                {
-                metadata.message ? <code>{renderStringOrJson(metadata.message)}</code> : null
-              }
+                {metadata.message ? <code>{renderStringOrJson(metadata.message)}</code> : null}
               </div>
               {/* other message (time/appType/...) */}
               <div>
@@ -235,7 +225,10 @@ export default function IssueList({ empty }: Props) {
                       <span>{dayjs(row.original.updatedAt).fromNow()}</span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <span>{ct('lastSeen')} {dayjs(row.original.updatedAt).format('YYYY-MM-DD HH:mm:ss')}</span>
+                      <span>
+                        {ct("lastSeen")}{" "}
+                        {dayjs(row.original.updatedAt).format("YYYY-MM-DD HH:mm:ss")}
+                      </span>
                     </TooltipContent>
                   </Tooltip>
 
@@ -246,26 +239,29 @@ export default function IssueList({ empty }: Props) {
                       <span>{dayjs(row.original.createdAt).fromNow()}</span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <span>{ct('firstSeen')} {dayjs(row.original.createdAt).format('YYYY-MM-DD HH:mm:ss')}</span>
+                      <span>
+                        {ct("firstSeen")}{" "}
+                        {dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm:ss")}
+                      </span>
                     </TooltipContent>
                   </Tooltip>
                 </div>
               </div>
             </div>
-          )
+          );
         },
       },
       {
-        id: 'trends',
+        id: "trends",
         header: () => (
           <div className="flex items-center gap-2">
             <Switch
-              checked={chartType === '24h'}
+              checked={chartType === "24h"}
               disabled={!trends || !data?.length}
               id="trendsType"
-              onCheckedChange={e => setChartType(e ? '24h' : '14d')}
+              onCheckedChange={(e) => setChartType(e ? "24h" : "14d")}
             />
-            <Label htmlFor="trendsType">{chartType === '24h' ? ct('24h') : ct('14d')}</Label>
+            <Label htmlFor="trendsType">{chartType === "24h" ? ct("24h") : ct("14d")}</Label>
           </div>
         ),
         cell: ({ row }) => (
@@ -273,45 +269,37 @@ export default function IssueList({ empty }: Props) {
             <LineChart
               data={trends?.[row.original.id]}
               nameKey="time"
-              tooltipType={chartType === '14d' ? 'a' : 'b'}
+              tooltipType={chartType === "14d" ? "a" : "b"}
               valueKey="count"
             />
           </div>
         ),
       },
       {
-        id: 'eventsCount',
-        header: 'Events',
+        id: "eventsCount",
+        header: "Events",
         cell: ({ row }) => (
-          <div className="flex items-center justify-center">
-            {row.original._count?.events}
-          </div>
+          <div className="flex items-center justify-center">{row.original._count?.events}</div>
         ),
       },
       {
-        id: 'usersCount',
-        header: 'Users',
+        id: "usersCount",
+        header: "Users",
         cell: ({ row }) => (
-          <div className="flex items-center justify-center">
-            {row.original._count?.users}
-          </div>
+          <div className="flex items-center justify-center">{row.original._count?.users}</div>
         ),
       },
-    ]),
+    ],
     [orderBy, chartType, data, trends, open],
-  )
+  );
 
   const handlePaginationChange = useCallback(({ pageIndex }: PaginationState) => {
-    setSize(pageIndex)
-  }, [])
+    setSize(pageIndex);
+  }, []);
 
   return (
     <div className="h-full overflow-x-hidden overflow-y-auto space-y-4">
-      <Input
-        placeholder="Search..."
-        value={query}
-        onChange={e => setQuery(e.target.value)}
-      />
+      <Input placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} />
 
       <DataTable
         columns={columns}
@@ -320,5 +308,5 @@ export default function IssueList({ empty }: Props) {
         onPaginationChange={handlePaginationChange}
       />
     </div>
-  )
+  );
 }

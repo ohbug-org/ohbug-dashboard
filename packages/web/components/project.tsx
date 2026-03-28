@@ -1,59 +1,67 @@
-'use client'
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { type User } from '@prisma/client'
-import { usePathname, useRouter } from 'next-intl/client'
-import { useSession } from 'next-auth/react'
-import Loading from './loading'
-import { useStore } from '~/store'
-import { serviceGetProjectsWithEventCount } from '~/services/projects'
-import { useQuery } from '~/hooks/use-query'
-import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
-import { Button } from '~/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '~/components/ui/command'
-import { cn } from '~/libs/utils'
+import { type User } from "@prisma/client";
+import { useSession } from "next-auth/react";
+import { usePathname, useRouter } from "next-intl/client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import { Button } from "~/components/ui/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "~/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
+import { useQuery } from "~/hooks/use-query";
+import { cn } from "~/libs/utils";
+import { serviceGetProjectsWithEventCount } from "~/services/projects";
+import { useStore } from "~/store";
+
+import Loading from "./loading";
 
 export default function ProjectComponent() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const session = useSession()
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useSession();
   const { data: projects } = useQuery(
     () => serviceGetProjectsWithEventCount(session.data?.user as User),
-    { enabled: session.status === 'authenticated' },
-  )
-  const currentProject = useStore(state => state.project)
-  const setCurrentProject = useStore(state => state.setProject)
-  const loading = useMemo(() => !projects, [projects])
-  const [open, setOpen] = useState(false)
+    { enabled: session.status === "authenticated" },
+  );
+  const currentProject = useStore((state) => state.project);
+  const setCurrentProject = useStore((state) => state.setProject);
+  const loading = useMemo(() => !projects, [projects]);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const target = projects?.find(project => project.default) ?? projects?.[0]
-    if (target) setCurrentProject(target)
-  }, [projects])
+    const target = projects?.find((project) => project.default) ?? projects?.[0];
+    if (target) setCurrentProject(target);
+  }, [projects]);
 
-  const handleSelectProject = useCallback((value: string | string[]) => {
-    const project = projects?.find(v => v.id.toString() === value)
-    if (project) {
-      setCurrentProject(project)
-      router.replace(`${pathname}?projectId=${project.id}`)
-    }
-  }, [projects, pathname])
+  const handleSelectProject = useCallback(
+    (value: string | string[]) => {
+      const project = projects?.find((v) => v.id.toString() === value);
+      if (project) {
+        setCurrentProject(project);
+        router.replace(`${pathname}?projectId=${project.id}`);
+      }
+    },
+    [projects, pathname],
+  );
   const handleCreateProject = useCallback(() => {
-    router.push('/create-project')
-  }, [])
+    router.push("/create-project");
+  }, []);
 
   if (loading) {
-    return (
-      <Loading />
-    )
+    return <Loading />;
   }
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           aria-expanded={open}
@@ -63,10 +71,7 @@ export default function ProjectComponent() {
           variant="outline"
         >
           <Avatar className="mr-2 h-5 w-5">
-            <AvatarImage
-              alt={currentProject?.name}
-              src={currentProject?.image ?? ''}
-            />
+            <AvatarImage alt={currentProject?.name} src={currentProject?.image ?? ""} />
             <AvatarFallback>{currentProject?.name}</AvatarFallback>
           </Avatar>
           {currentProject?.name}
@@ -79,29 +84,27 @@ export default function ProjectComponent() {
             <CommandInput placeholder="Search team..." />
             <CommandEmpty>No team found.</CommandEmpty>
             <CommandGroup>
-              {projects?.map(project => (
+              {projects?.map((project) => (
                 <CommandItem
                   key={project.id}
                   className="text-sm"
                   onSelect={() => {
-                    setOpen(false)
-                    handleSelectProject(project.id.toString())
+                    setOpen(false);
+                    handleSelectProject(project.id.toString());
                   }}
                 >
                   <Avatar className="mr-2 h-5 w-5">
-                    <AvatarImage
-                      alt={project.name}
-                      src={project.image ?? ''}
-                    />
+                    <AvatarImage alt={project.name} src={project.image ?? ""} />
                     <AvatarFallback>{project.name}</AvatarFallback>
                   </Avatar>
                   {project.name}
-                  <i className={cn(
-                    '\'i-ri-check-line\' ml-auto h-4 w-4',
-                    project.id.toString() === currentProject?.id.toString()
-                      ? 'opacity-100'
-                      : 'opacity-0',
-                  )}
+                  <i
+                    className={cn(
+                      "'i-ri-check-line' ml-auto h-4 w-4",
+                      project.id.toString() === currentProject?.id.toString()
+                        ? "opacity-100"
+                        : "opacity-0",
+                    )}
                   />
                 </CommandItem>
               ))}
@@ -119,5 +122,5 @@ export default function ProjectComponent() {
         </Command>
       </PopoverContent>
     </Popover>
-  )
+  );
 }

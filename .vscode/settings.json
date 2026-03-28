@@ -1,10 +1,12 @@
 {
-  "cSpell.words": [
-    "ohbug"
-  ],
+  "cSpell.words": ["ohbug"],
   "typescript.tsdk": "node_modules/typescript/lib",
-  "eslint.experimental.useFlatConfig": true,
-  "i18n-ally.localesPaths": [
-    "packages/web/messages"
-  ]
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "oxc.fmt.configPath": "./vite.config.ts",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  },
+  "i18n-ally.localesPaths": ["packages/web/messages"]
 }

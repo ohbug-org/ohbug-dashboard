@@ -12,6 +12,6 @@
     }
   },
   "hooks": {
-    "before:init": ["npm run lint", "npm test"]
+    "before:init": ["pnpm run lint", "pnpm test"]
   }
 }

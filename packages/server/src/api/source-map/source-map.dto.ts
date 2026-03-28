@@ -1,13 +1,13 @@
-import { IsOptional, IsString } from 'class-validator'
+import { IsOptional, IsString } from "class-validator";
 
 export class ReceiveSourceMapDto {
   @IsString()
-  readonly apiKey: string
+  readonly apiKey: string;
 
   @IsString()
-  readonly appVersion: string
+  readonly appVersion: string;
 
   @IsOptional()
   @IsString()
-  readonly appType?: string
+  readonly appType?: string;
 }

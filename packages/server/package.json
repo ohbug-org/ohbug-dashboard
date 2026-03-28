@@ -9,7 +9,7 @@
     "dev": "nest start --watch",
     "dev:debug": "nest start --debug --watch",
     "dev:prod": "node dist/main",
-    "lint": "tsc && eslint . --fix"
+    "lint": "tsc && vp lint --fix"
   },
   "dependencies": {
     "@nestjs/axios": "^3.0.0",

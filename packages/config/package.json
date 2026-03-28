@@ -4,6 +4,7 @@
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -13,11 +14,9 @@
       "import": "./dist/index.mjs"
     }
   },
-  "sideEffects": false,
   "scripts": {
-    "prebuild": "rimraf dist",
-    "dev": "tsup src/index.ts --dts --format esm,cjs --watch --env.NODE_ENV development",
-    "build": "tsup src/index.ts --dts --format esm,cjs --env.NODE_ENV production",
-    "lint": "tsc && eslint . --fix"
+    "dev": "vp dev",
+    "build": "vp build",
+    "lint": "vp lint --fix"
   }
 }

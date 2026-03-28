@@ -1,10 +1,11 @@
-import { PAGE_SIZE, pagination } from 'common'
-import { type Pagination } from 'common'
-import { getPrisma } from '~/db'
+import { PAGE_SIZE, pagination } from "common";
+import { type Pagination } from "common";
+
+import { getPrisma } from "~/db";
 
 interface ServiceGetEventUsersParams extends Pagination {
-  projectId: number
-  query?: string
+  projectId: number;
+  query?: string;
 }
 export async function serviceGetEventUsers({
   projectId,
@@ -12,7 +13,7 @@ export async function serviceGetEventUsers({
   pageSize = PAGE_SIZE,
   query,
 }: ServiceGetEventUsersParams) {
-  const project = await getPrisma().project.findUniqueOrThrow({ where: { id: projectId } })
+  const project = await getPrisma().project.findUniqueOrThrow({ where: { id: projectId } });
   return getPrisma().eventUser.findMany({
     where: {
       projects: { every: { apiKey: project.apiKey } },
@@ -34,12 +35,12 @@ export async function serviceGetEventUsers({
         },
       },
     },
-    orderBy: { createdAt: 'desc' },
-  })
+    orderBy: { createdAt: "desc" },
+  });
 }
 
 interface ServiceGetEventUserParams {
-  id: string
+  id: string;
 }
 export function serviceGetEventUser({ id }: ServiceGetEventUserParams) {
   return getPrisma().eventUser.findUniqueOrThrow({
@@ -48,5 +49,5 @@ export function serviceGetEventUser({ id }: ServiceGetEventUserParams) {
       events: { take: 10 },
       feedbacks: { take: 10 },
     },
-  })
+  });
 }
