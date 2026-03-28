@@ -1,0 +1,32 @@
+{
+  "name": "server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development tsx watch src/index.ts",
+    "build": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.11",
+    "@ohbug-dashboard/db": "workspace:*",
+    "@ohbug/core": "^2.2.1",
+    "@ohbug/types": "^2.2.1",
+    "bullmq": "^5.71.1",
+    "common": "workspace:*",
+    "config": "workspace:*",
+    "date-fns": "^4.1.0",
+    "dotenv": "^17.3.1",
+    "hono": "^4.12.9",
+    "markdown-it": "^14.1.1",
+    "nanoid": "^5.1.7",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^8.0.4"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/node-cron": "^3.0.11",
+    "@types/nodemailer": "^7.0.11",
+    "tsx": "^4.21.0"
+  }
+}

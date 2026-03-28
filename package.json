@@ -1,81 +1,62 @@
 {
   "name": "ohbug-dashboard",
-  "version": "0.11.0",
-  "packageManager": "pnpm@8.6.5",
+  "version": "0.12.0",
   "homepage": "https://github.com/ohbug-org/ohbug-dashboard#readme",
   "bugs": {
     "url": "https://github.com/ohbug-org/ohbug-dashboard/issues"
   },
   "license": "Apache-2.0",
   "author": {
-    "name": "chenyueban",
-    "email": "jasonchan0527@gmail.com"
+    "name": "xinyao",
+    "email": "hi@xinyao.me"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ohbug-org/ohbug-dashboard.git"
   },
-  "funding": "https://github.com/sponsors/chenyueban",
+  "funding": "https://github.com/sponsors/xinyao27",
+  "type": "module",
   "sideEffects": false,
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
     "up": "taze major -Ir",
-    "prepare": "husky install",
-    "prebuild": "npx prisma generate && tsx scripts/createEnv.ts",
-    "build": "cross-env NODE_ENV=production pnpm -r run build",
-    "docker": "docker-compose -f ./docker-compose.development.yml up -d",
-    "dev": "cross-env NODE_ENV=development pnpm run docker && pnpm run dev:setup && pnpm --parallel -r run dev",
-    "dev:web": "cross-env NODE_ENV=development pnpm run docker && pnpm --parallel --filter web --filter web run dev",
-    "dev:server": "cross-env NODE_ENV=development pnpm run docker && pnpm --parallel --filter server --filter config run dev",
-    "dev:setup": "cross-env NODE_ENV=development pnpm run prebuild && npx prisma migrate dev && npx prisma db seed",
-    "start": "cross-env NODE_ENV=production pnpm run setup && pnpm --parallel -r run start",
-    "setup": "cross-env NODE_ENV=production pnpm run prebuild && npx prisma migrate deploy && npx prisma db seed",
-    "studio": "npx prisma studio",
-    "prepublishOnly": "pnpm run build",
-    "lint": "pnpm -r run lint",
-    "test": "pnpm -r run test",
+    "prepare": "vp config",
+    "prebuild": "pnpm --filter common run build && pnpm --filter config run build",
+    "build": "cross-env NODE_ENV=production pnpm run prebuild && pnpm -r run build",
+    "docker": "docker-compose up -d",
+    "dev": "cross-env NODE_ENV=development pnpm run docker && pnpm run prebuild && pnpm --parallel -r run dev",
+    "dev:web": "cross-env NODE_ENV=development pnpm run docker && pnpm run prebuild && pnpm --filter web run dev",
+    "dev:server": "cross-env NODE_ENV=development pnpm run docker && pnpm run prebuild && pnpm --filter server run dev",
+    "db:migrate": "pnpm --filter @ohbug-dashboard/db run db:migrate",
+    "db:push": "pnpm --filter @ohbug-dashboard/db run db:push",
+    "db:studio": "pnpm --filter @ohbug-dashboard/db run db:studio",
+    "db:seed": "pnpm --filter @ohbug-dashboard/db run db:seed",
+    "start": "cross-env NODE_ENV=production pnpm --parallel -r run start",
+    "lint": "vp lint --fix",
+    "fmt": "vp fmt",
+    "check": "vp check --fix",
+    "test": "vp test",
     "release": "release-it"
   },
-  "dependencies": {
-    "@chenyueban/tsconfig": "^2.1.0",
-    "@ohbug/browser": "^2.4.2",
-    "@ohbug/core": "^2.1.1",
-    "@ohbug/react": "^2.0.7",
-    "@ohbug/types": "^2.1.1",
-    "@ohbug/vue": "^2.0.8",
-    "@prisma/client": "^4.16.1",
-    "@types/js-yaml": "^4.0.5",
-    "@types/node": "^20.3.2",
-    "@types/ramda": "^0.29.3",
-    "cross-env": "^7.0.3",
-    "dayjs": "^1.11.8",
-    "js-yaml": "^4.1.0",
-    "nodemailer": "^6.9.3",
-    "prisma": "^4.16.1",
-    "ramda": "^0.29.0",
-    "rimraf": "^5.0.1",
-    "source-map-trace": "^0.2.6",
-    "tsup": "^7.1.0",
-    "tsx": "^3.12.7",
-    "typescript": "^5.1.6"
-  },
   "devDependencies": {
-    "@antfu/ni": "^0.21.4",
-    "@babel/types": "^7.22.5",
-    "@chenyueban/eslint-config": "^1.1.0",
-    "@commitlint/cli": "^17.6.6",
-    "@release-it/conventional-changelog": "^5.1.1",
-    "@swc/cli": "^0.1.62",
-    "@swc/core": "^1.3.67",
-    "commitizen": "^4.3.0",
-    "cz-conventional-changelog": "^3.3.0",
-    "eslint": "^8.43.0",
-    "husky": "^8.0.3",
-    "lint-staged": "^13.2.3",
-    "release-it": "^15.11.0",
-    "taze": "^0.11.0"
+    "@release-it/conventional-changelog": "^10.0.6",
+    "@types/node": "^25.5.0",
+    "cross-env": "^10.1.0",
+    "release-it": "^19.2.4",
+    "rimraf": "^6.1.3",
+    "taze": "latest",
+    "tsx": "^4.21.0",
+    "typescript": "~6.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@latest",
+    "vite-plus": "latest"
   },
-  "prisma": {
-    "seed": "npx tsx prisma/seed.ts"
+  "packageManager": "pnpm@10.33.0",
+  "pnpm": {
+    "overrides": {
+      "vite": "npm:@voidzero-dev/vite-plus-core@latest",
+      "vitest": "npm:@voidzero-dev/vite-plus-test@latest"
+    },
+    "onlyBuiltDependencies": [
+      "source-map-trace"
+    ]
   }
 }

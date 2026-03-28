@@ -23,6 +23,7 @@ This project exists thanks to all the people who contribute.
 | Github Issue                                                        | 微信群                                                                                                                 |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | [ohbug-org/ohbug/issues](https://github.com/ohbug-org/ohbug/issues) | <img src="https://github.com/ohbug-org/blog/blob/master/images/qrcode.jpg?raw=true" width="200" /> 关注后回复「ohbug」 |
+
 ## License
 
 [Apache-2.0](./LICENSE) License © 2022 [chenyueban](https://github.com/chenyueban)

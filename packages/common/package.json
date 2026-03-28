@@ -1,29 +1,29 @@
 {
   "name": "common",
   "private": true,
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "require": "./dist/index.js",
-      "import": "./dist/index.mjs"
-    }
-  },
   "files": [
     "dist"
   ],
   "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
   "scripts": {
-    "prebuild": "rimraf dist",
-    "dev": "tsup src/index.ts --dts --format esm,cjs --watch --env.NODE_ENV development",
-    "build": "tsup src/index.ts --dts --format esm,cjs --env.NODE_ENV production",
-    "lint": "tsc && eslint . --fix"
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "lint": "vp lint --fix"
   },
   "dependencies": {
-    "crypto-js": "^4.1.1"
+    "crypto-js": "^4.2.0"
   },
   "devDependencies": {
-    "@types/crypto-js": "^4.1.1"
+    "@types/crypto-js": "^4.2.2"
+  },
+  "inlinedDependencies": {
+    "@ohbug/types": "2.2.1",
+    "@prisma/client": "5.22.0",
+    "source-map-trace": "0.2.6"
   }
 }

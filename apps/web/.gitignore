@@ -1,0 +1,6 @@
+# TanStack Start
+.output
+.nitro
+
+# Generated route tree
+src/routeTree.gen.ts

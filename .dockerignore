@@ -2,6 +2,9 @@ node_modules
 *.log
 .DS_Store
 .cache
-public/build
-build
+.git
 .env
+.next
+.vinxi
+.output
+dist
