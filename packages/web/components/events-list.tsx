@@ -59,7 +59,7 @@ export default function EventsList({ events }: Props) {
         accessorKey: "user",
         header: "USER",
         cell: ({ row }) => (
-          <div className="line-clamp-2">{renderStringOrJson(row.getValue("user" || ""))}</div>
+          <div className="line-clamp-2">{renderStringOrJson(row.getValue("user"))}</div>
         ),
       },
       {

@@ -74,7 +74,7 @@ export class ReportService {
   transferEvent(event: OhbugEvent<any>, ipAddress: string): OhbugEventLike {
     return Object.assign(event, {
       user: {
-        ...(event.user ?? {}),
+        ...event.user,
         ipAddress,
       },
     });

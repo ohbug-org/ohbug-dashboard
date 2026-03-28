@@ -33,7 +33,7 @@ export function useInfinite<T = any>(
     });
     return keyLoading(state.size)
       .then((res) => {
-        callId === lastCallId.current &&
+        if (callId === lastCallId.current) {
           set((prevState) => ({
             ...prevState,
             data: !pagination
@@ -46,15 +46,17 @@ export function useInfinite<T = any>(
             result: prevState.result ? [...prevState.result, res] : [res],
             isLoading: false,
           }));
+        }
         return res;
       })
       .catch((error) => {
-        callId === lastCallId.current &&
+        if (callId === lastCallId.current) {
           set((prevState) => ({
             ...prevState,
             error,
             isLoading: false,
           }));
+        }
         return error;
       });
   }, [keyLoading, state.size, pagination, ...deps]);

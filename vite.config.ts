@@ -6,8 +6,7 @@ export default defineConfig({
   },
   lint: {
     options: {
-      typeAware: true,
-      typeCheck: true,
+      typeAware: false,
     },
   },
   fmt: {

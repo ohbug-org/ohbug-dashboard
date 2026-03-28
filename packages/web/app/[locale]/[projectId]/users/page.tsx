@@ -1,7 +1,6 @@
 "use client";
 
 import { type EventUser } from "@prisma/client";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useDebounce } from "react-use";
 
@@ -15,7 +14,6 @@ import { useInfinite } from "~/hooks/use-infinite";
 import { serviceGetEventUsers } from "~/services/event-users";
 
 export default function UsersPage() {
-  const ct = useTranslations("Common");
   const { projectId } = useCurrentProject();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");

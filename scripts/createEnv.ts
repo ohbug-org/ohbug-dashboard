@@ -34,4 +34,4 @@ NEXT_PUBLIC_NEXTAUTH_URL=${config.http.url}
   await writeFile(webFilePath, fileContents);
 }
 
-main();
+void main();

@@ -63,7 +63,7 @@ export async function serviceGetEventSource(event: OhbugEventLike) {
         },
       });
       if (release) {
-        const sourceMapTarget = (release?.sourceMaps as unknown as ReceiveSourceMapFile[]).find(
+        const sourceMapTarget = (release.sourceMaps as unknown as ReceiveSourceMapFile[]).find(
           ({ originalname }) => {
             const sourceFileName = originalname.split(".map")[0];
             return stackFrame.fileName?.includes(sourceFileName);

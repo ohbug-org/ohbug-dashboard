@@ -31,7 +31,7 @@ function createClient() {
   // something in this file, you'll need to manually restart the server.
   const client = new PrismaClient({ datasources: { db: { url: databaseUrl.toString() } } });
   // connect eagerly
-  client.$connect();
+  void client.$connect();
 
   return client;
 }
