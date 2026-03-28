@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+} from "~/components/ui/menu";
 
 import Intl from "./intl";
 import Theme from "./theme";
@@ -26,13 +26,13 @@ export default function UserComponent() {
   if (session) {
     return (
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button className="relative h-8 w-8 rounded-full" variant="outline">
-            <Avatar className="h-8 w-8">
-              <AvatarImage alt={session.user?.name ?? ""} src={session.user?.image ?? ""} />
-              <AvatarFallback>{session.user?.name ?? ""}</AvatarFallback>
-            </Avatar>
-          </Button>
+        <DropdownMenuTrigger
+          render={<Button className="relative h-8 w-8 rounded-full" variant="outline" />}
+        >
+          <Avatar className="h-8 w-8">
+            <AvatarImage alt={session.user?.name ?? ""} src={session.user?.image ?? ""} />
+            <AvatarFallback>{session.user?.name ?? ""}</AvatarFallback>
+          </Avatar>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent className="w-56">

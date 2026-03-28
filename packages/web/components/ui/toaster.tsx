@@ -1,33 +1,13 @@
 "use client";
 
-import {
-  Toast,
-  ToastClose,
-  ToastDescription,
-  ToastProvider,
-  ToastTitle,
-  ToastViewport,
-} from "~/components/ui/toast";
-import { useToast } from "~/components/ui/use-toast";
+import type { ReactNode } from "react";
 
-export function Toaster() {
-  const { toasts } = useToast();
+import { ToastProvider } from "~/components/ui/toast";
 
-  return (
-    <ToastProvider>
-      {toasts.map(({ id, title, description, action, ...props }) => {
-        return (
-          <Toast key={id} {...props}>
-            <div className="grid gap-1">
-              {title ? <ToastTitle>{title}</ToastTitle> : null}
-              {description ? <ToastDescription>{description}</ToastDescription> : null}
-            </div>
-            {action}
-            <ToastClose />
-          </Toast>
-        );
-      })}
-      <ToastViewport />
-    </ToastProvider>
-  );
+interface ToasterProps {
+  children?: ReactNode;
+}
+
+export function Toaster({ children }: ToasterProps) {
+  return <ToastProvider position="bottom-right">{children}</ToastProvider>;
 }

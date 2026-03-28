@@ -13,7 +13,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+} from "~/components/ui/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { useToast } from "~/components/ui/use-toast";
 import useCurrentProject from "~/hooks/use-current-project";
@@ -69,8 +69,8 @@ export default function AlertList({ alerts, mutate }: Props) {
                 ))}
               </div>
               <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="text-stone-500">{dayjs(alert.createdAt).fromNow()}</div>
+                <TooltipTrigger render={<span className="text-stone-500" />}>
+                  {dayjs(alert.createdAt).fromNow()}
                 </TooltipTrigger>
                 <TooltipContent>
                   <span>Updated at: {dayjs(alert.createdAt).format("YYYY-MM-DD HH:mm:ss")}</span>

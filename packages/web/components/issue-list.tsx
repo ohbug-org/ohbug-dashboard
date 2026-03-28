@@ -23,14 +23,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
+} from "~/components/ui/menu";
 import {
   Select,
   SelectContent,
@@ -153,14 +153,16 @@ export default function IssueList({ empty }: Props) {
               </Select>
 
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    disabled={table.getFilteredSelectedRowModel().rows.length <= 0}
-                    size="icon"
-                    variant="outline"
-                  >
-                    <i className="i-ri-more-line" />
-                  </Button>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      disabled={table.getFilteredSelectedRowModel().rows.length <= 0}
+                      size="icon"
+                      variant="outline"
+                    />
+                  }
+                >
+                  <i className="i-ri-more-line" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56">
                   <DropdownMenuItem key="delete" onClick={() => setOpen(true)}>
@@ -221,8 +223,8 @@ export default function IssueList({ empty }: Props) {
                 <div className="flex items-center text-xs">
                   <i className="i-ri-time-line mr-2" />
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span>{dayjs(row.original.updatedAt).fromNow()}</span>
+                    <TooltipTrigger render={<span />}>
+                      {dayjs(row.original.updatedAt).fromNow()}
                     </TooltipTrigger>
                     <TooltipContent>
                       <span>
@@ -235,8 +237,8 @@ export default function IssueList({ empty }: Props) {
                   <div className="mx-1">|</div>
 
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span>{dayjs(row.original.createdAt).fromNow()}</span>
+                    <TooltipTrigger render={<span />}>
+                      {dayjs(row.original.createdAt).fromNow()}
                     </TooltipTrigger>
                     <TooltipContent>
                       <span>

@@ -37,7 +37,7 @@ export default function AccordionSection({
           </CardHeader>
         ) : null}
         {collapse ? (
-          <Accordion collapsible type="single">
+          <Accordion defaultValue={[]}>
             <AccordionItem value="item-1">
               <AccordionTrigger>
                 <span className="flex-1 font-semibold text-left">{collapseTitle}</span>

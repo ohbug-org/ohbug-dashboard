@@ -102,8 +102,8 @@ const View = ({ views }: Props) => {
               <CardHeader>
                 <CardTitle>
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="text-base">{t("pageViews")}</span>
+                    <TooltipTrigger render={<span className="text-base" />}>
+                      {t("pageViews")}
                     </TooltipTrigger>
                     <TooltipContent>
                       <span>{t("pageViewsDesc")}</span>
@@ -128,8 +128,8 @@ const View = ({ views }: Props) => {
               <CardHeader>
                 <CardTitle>
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="text-base">{t("referrers")}</span>
+                    <TooltipTrigger render={<span className="text-base" />}>
+                      {t("referrers")}
                     </TooltipTrigger>
                     <TooltipContent>
                       <span>{t("referrersDesc")}</span>

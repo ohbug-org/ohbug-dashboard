@@ -14,9 +14,9 @@ import { type ReactElement, type ReactNode } from "react";
 
 import { ThemeProvider } from "~/components/ui/theme-provider";
 import { Toaster } from "~/components/ui/toaster";
+import { TooltipProvider } from "~/components/ui/tooltip";
 
 import "~/styles/nprogress.css";
-import { TooltipProvider } from "~/components/ui/tooltip";
 import { useQuery } from "~/hooks/use-query";
 import { serviceGetProjects } from "~/services/projects";
 
@@ -63,9 +63,10 @@ export function Providers({ children, session }: Props) {
       <Controller>
         <ThemeProvider enableSystem attribute="class" defaultTheme="system">
           <TooltipProvider>
-            <Toaster />
-            <TopProgressBar />
-            {children}
+            <Toaster>
+              <TopProgressBar />
+              {children}
+            </Toaster>
           </TooltipProvider>
         </ThemeProvider>
       </Controller>

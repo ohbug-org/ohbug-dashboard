@@ -12,7 +12,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+} from "~/components/ui/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { useToast } from "~/components/ui/use-toast";
 import useCurrentProject from "~/hooks/use-current-project";
@@ -74,10 +74,8 @@ export default function ReleaseList({ releases, mutate }: Props) {
               </TooltipContent>
             </Tooltip>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="icon" variant="outline">
-                  <i className="i-ri-more-line" />
-                </Button>
+              <DropdownMenuTrigger render={<Button size="icon" variant="outline" />}>
+                <i className="i-ri-more-line" />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56">
                 <DropdownMenuGroup>

@@ -41,7 +41,13 @@ export default function Intl() {
   );
 
   return (
-    <Select disabled={isPending} value={locale} onValueChange={handleChange}>
+    <Select
+      disabled={isPending}
+      value={locale}
+      onValueChange={(value) => {
+        if (value) handleChange(value);
+      }}
+    >
       <SelectTrigger className="w-24">
         <SelectValue placeholder="Select a fruit" />
       </SelectTrigger>

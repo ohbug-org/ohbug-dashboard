@@ -1,16 +1,11 @@
 "use client";
 
+import { usePathname } from "next-intl/client";
 import Link from "next/link";
 import { useMemo } from "react";
 
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  navigationMenuTriggerStyle,
-} from "~/components/ui/navigation-menu";
 import useCurrentProject from "~/hooks/use-current-project";
+import { cn } from "~/libs/utils";
 
 interface NavMenuItem {
   label: string;
@@ -20,6 +15,7 @@ interface NavMenuItem {
 
 export default function NavMenu() {
   const { projectId } = useCurrentProject();
+  const pathname = usePathname();
   const navMenuList = useMemo<NavMenuItem[]>(
     () => [
       {
@@ -67,20 +63,22 @@ export default function NavMenu() {
   );
 
   return (
-    <NavigationMenu>
-      <NavigationMenuList>
-        {navMenuList.map((item) => {
-          return (
-            <NavigationMenuItem key={item.link}>
-              <Link legacyBehavior passHref href={item.as}>
-                <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                  {item.label}
-                </NavigationMenuLink>
-              </Link>
-            </NavigationMenuItem>
-          );
-        })}
-      </NavigationMenuList>
-    </NavigationMenu>
+    <nav className="flex items-center gap-1">
+      {navMenuList.map((item) => {
+        const isActive = pathname?.startsWith(item.as);
+        return (
+          <Link
+            key={item.link}
+            href={item.as}
+            className={cn(
+              "inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none",
+              isActive && "bg-accent text-accent-foreground",
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

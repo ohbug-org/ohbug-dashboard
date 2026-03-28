@@ -18,13 +18,6 @@ import { z } from "zod";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
-import {
   Form,
   FormControl,
   FormField,
@@ -33,6 +26,13 @@ import {
   FormMessage,
 } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/menu";
 import {
   Select,
   SelectContent,
@@ -216,7 +216,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Select {...field}>
+                        <Select value={field.value} onValueChange={field.onChange}>
                           <SelectTrigger className="w-[180px]">
                             <SelectValue />
                           </SelectTrigger>
@@ -267,7 +267,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
-                                <Select {...field}>
+                                <Select value={field.value} onValueChange={field.onChange}>
                                   <SelectTrigger className="w-[180px]">
                                     <SelectValue />
                                   </SelectTrigger>
@@ -310,7 +310,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
-                                <Select {...field}>
+                                <Select value={field.value} onValueChange={field.onChange}>
                                   <SelectTrigger className="w-[180px]">
                                     <SelectValue />
                                   </SelectTrigger>
@@ -374,7 +374,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Select {...field}>
+                        <Select value={field.value} onValueChange={field.onChange}>
                           <SelectTrigger className="w-[180px]">
                             <SelectValue />
                           </SelectTrigger>
@@ -424,7 +424,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
-                                <Select {...field}>
+                                <Select value={field.value} onValueChange={field.onChange}>
                                   <SelectTrigger className="w-[180px]">
                                     <SelectValue />
                                   </SelectTrigger>
@@ -499,7 +499,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
             <FormItem>
               <FormLabel>{t("alertInterval")}</FormLabel>
               <FormControl>
-                <Select {...field}>
+                <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger className="w-[180px]">
                     <SelectValue />
                   </SelectTrigger>
@@ -526,7 +526,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
             <FormItem>
               <FormLabel>{t("alertLevel")}</FormLabel>
               <FormControl>
-                <Select {...field}>
+                <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger className="w-[180px]">
                     <SelectValue />
                   </SelectTrigger>
@@ -560,7 +560,7 @@ export default function EditAlert({ alert, onSubmit }: Props) {
                         render={({ field }) => (
                           <FormItem>
                             <FormControl>
-                              <Select {...field}>
+                              <Select value={field.value} onValueChange={field.onChange}>
                                 <SelectTrigger className="w-[180px]">
                                   <SelectValue />
                                 </SelectTrigger>
